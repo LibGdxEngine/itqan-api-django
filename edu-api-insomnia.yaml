@@ -1,0 +1,193 @@
+_type: export
+__export_format: 4
+__export_date: 2025-09-29T00:00:00.000Z
+__export_source: insomnia.desktop.app:v2025.1.0
+
+resources:
+  - _id: wrk_eduapi
+    parentId: null
+    modified: 1699999999999
+    created: 1699999999999
+    name: Edu API
+    description: Django Education API collection
+    scope: collection
+    _type: workspace
+
+  # ENVIRONMENTS
+  - _id: env_base
+    parentId: wrk_eduapi
+    modified: 1699999999999
+    created: 1699999999999
+    name: Base Environment
+    data:
+      base_url: http://127.0.0.1:8000/api
+      token: "{{ _.auth_token }}"
+      auth_token: ""
+    _type: environment
+
+  # AUTH
+  - _id: req_signup
+    parentId: wrk_eduapi
+    modified: 1699999999999
+    created: 1699999999999
+    url: "{{ base_url }}/auth/signup/"
+    name: Signup
+    method: POST
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "username": "testuser",
+          "email": "test@example.com",
+          "password": "password123"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    _type: request
+
+  - _id: req_login
+    parentId: wrk_eduapi
+    modified: 1699999999999
+    created: 1699999999999
+    url: "{{ base_url }}/auth/login/"
+    name: Login
+    method: POST
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "username": "testuser",
+          "password": "password123"
+        }
+    headers:
+      - name: Content-Type
+        value: application/json
+    _type: request
+
+  # COURSES
+  - _id: req_courses_list
+    parentId: wrk_eduapi
+    name: List Courses
+    url: "{{ base_url }}/courses/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request
+
+  - _id: req_courses_create
+    parentId: wrk_eduapi
+    name: Create Course (Admin)
+    url: "{{ base_url }}/courses/"
+    method: POST
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+      - name: Content-Type
+        value: application/json
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "title": "Python for Beginners",
+          "description": "Learn Python basics",
+          "price": "49.99",
+          "is_published": true
+        }
+    _type: request
+
+  - _id: req_course_detail
+    parentId: wrk_eduapi
+    name: Course Detail
+    url: "{{ base_url }}/courses/{{ slug }}/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request
+
+  # LESSONS
+  - _id: req_lessons_list
+    parentId: wrk_eduapi
+    name: List Lessons
+    url: "{{ base_url }}/courses/{{ slug }}/lessons/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request
+
+  - _id: req_lesson_create
+    parentId: wrk_eduapi
+    name: Create Lesson (Admin)
+    url: "{{ base_url }}/courses/{{ slug }}/lessons/"
+    method: POST
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+      - name: Content-Type
+        value: application/json
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "title": "Introduction",
+          "order": 1,
+          "is_preview": true,
+          "content": "Welcome to the course",
+          "video_url": "https://example.com/intro.mp4"
+        }
+    _type: request
+
+  - _id: req_lesson_detail
+    parentId: wrk_eduapi
+    name: Lesson Detail
+    url: "{{ base_url }}/courses/{{ slug }}/lessons/{{ lesson_id }}/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request
+
+  # COMMERCE
+  - _id: req_my_purchases
+    parentId: wrk_eduapi
+    name: My Purchases
+    url: "{{ base_url }}/me/purchases/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request
+
+  - _id: req_purchase_create
+    parentId: wrk_eduapi
+    name: Purchase Course
+    url: "{{ base_url }}/me/purchases/"
+    method: POST
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+      - name: Content-Type
+        value: application/json
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "course": 1,
+          "access_type": "RENTAL",
+          "duration_days": 30,
+          "price_paid": "49.99"
+        }
+    _type: request
+
+  - _id: req_admin_purchases
+    parentId: wrk_eduapi
+    name: Admin Purchases
+    url: "{{ base_url }}/admin/purchases/"
+    method: GET
+    headers:
+      - name: Authorization
+        value: "Token {{ token }}"
+    _type: request

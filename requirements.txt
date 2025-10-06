@@ -1,0 +1,12 @@
+Django>=5.0
+djangorestframework
+django-filter
+drf-spectacular
+django-environ
+psycopg2-binary
+pillow
+whitenoise
+django-cors-headers
+postgresql
+postgresql-contrib
+psycopg2-binary
