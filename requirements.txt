@@ -7,6 +7,8 @@ psycopg2-binary
 pillow
 whitenoise
 django-cors-headers
-postgresql
-postgresql-contrib
-psycopg2-binary
+django-nested-admin
+gunicorn
+django-redis
+django-extensions
+sentry-sdk[django]

@@ -1,15 +1,28 @@
 from rest_framework import serializers
+
+from courses.models import Course
 from .models import Purchase, RegistrationCode
+
+class CourseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ["id", "title", "slug", "description", "cover_image", "price", "level", "duration"]
 
 
 class PurchaseSerializer(serializers.ModelSerializer):
     is_active = serializers.ReadOnlyField()
-
+    course = CourseSerializer(read_only=True)
+    progress = serializers.SerializerMethodField()
     class Meta:
         model = Purchase
         fields = ("id", "user", "course", "access_type", "duration_days",
-                  "price_paid", "created_at", "expires_at", "is_active")
+                  "price_paid", "created_at", "expires_at", "is_active", "progress")
         read_only_fields = ("user", "created_at", "expires_at", "is_active")
+
+    def get_progress(self, obj):
+        """Compute user's progress for this course."""
+        user = self.context["request"].user
+        return obj.course.get_user_progress(user)
 
     def validate(self, attrs):
         access_type = attrs.get("access_type")

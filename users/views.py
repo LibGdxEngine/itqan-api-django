@@ -46,7 +46,18 @@ class EmailLoginView(ObtainAuthToken):
             return Response({"error": "Invalid credentials"}, status=status.HTTP_400_BAD_REQUEST)
 
         token, _ = Token.objects.get_or_create(user=user)
-        return Response({"token": token.key})
+        response = Response({"token": token.key})  # You can keep this if you also want to use token manually
+        # ✅ Set token as a secure cookie
+        response.set_cookie(
+            key="token",
+            value=token.key,
+            httponly=True,  # JS can't read it — safer
+            secure=False,  # Change to True in production (requires HTTPS)
+            samesite="Lax",  # Allows same-site requests (safe default)
+            path="/",  # Available to your entire app
+            max_age=60 * 60 * 24 * 7,  # 1 week
+        )
+        return response
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):

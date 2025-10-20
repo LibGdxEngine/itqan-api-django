@@ -18,5 +18,5 @@ class HasCourseAccessOrPreview(permissions.BasePermission):
         return Purchase.objects.filter(
             user=request.user,
             course=obj.module.course,
-            is_active=True
         ).exists()
+

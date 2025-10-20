@@ -11,14 +11,16 @@ class HasCourseAccessOrPreview(permissions.BasePermission):
 
     message = "You do not have access to this course. Purchase required."
 
-    @staticmethod
-    def user_has_access(user, course_slug: str) -> bool:
-        if not user or not user.is_authenticated:
-            return False
-        try:
-            course = Course.objects.get(slug=course_slug)
-        except Course.DoesNotExist:
-            return False
+    def has_object_permission(self, request, view, obj):
+        # obj is a Lesson instance
+        user = request.user
+        course = obj.module.course
+
+        # preview lessons are allowed
+        if obj.is_preview:
+            return True
+
+        # check purchases
         active = Purchase.objects.filter(user=user, course=course).all()
         return any(p.is_active for p in active)
 
