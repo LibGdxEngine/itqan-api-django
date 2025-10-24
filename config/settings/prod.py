@@ -3,46 +3,70 @@ import os
 
 # Security Settings
 DEBUG = False
-SECURE_SSL_REDIRECT = True
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+SECURE_SSL_REDIRECT = False
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+SECURE_HSTS_SECONDS = 0
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
+# Static Files Configuration
+STATIC_URL = '/static/'
+STATIC_ROOT = '/app/staticfiles'
+
+# Disable Django's static file serving in production (nginx handles it)
+STATICFILES_DIRS = []
+
+# Ensure proper static file handling
+STATICFILES_FINDERS = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+]
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+# CSRF Settings for production with nginx proxy
+CSRF_TRUSTED_ORIGINS = [
+    "https://xn--kgbei0hva.com",
+    "https://www.xn--kgbei0hva.com",
+    "https://إتقان.com",
+    "https://www.إتقان.com",
+]
+
+
 # CORS Settings
 CORS_ALLOW_ALL_ORIGINS = False
+
 CORS_ALLOWED_ORIGINS = [
-    "https://your-domain.com",
-    "https://www.your-domain.com",
+    h.strip() for h in env("CORS_ALLOWED_ORIGINS", default="").split(",") if h.strip()
+] if env("CORS_ALLOWED_ORIGINS", default="") else [
+    "http://72.60.17.213:3000",       # frontend running on VPS
+    "http://xn--kgbei0hva.com",      # Arabic domain
+    "https://xn--kgbei0hva.com",     # HTTPS (for when SSL is added)
+    "http://إتقان.com",              # Arabic domain in unicode (optional)
+    "https://إتقان.com",
 ]
+
+CORS_ALLOW_CREDENTIALS = True
 
 # Database Connection Pooling
 DATABASES['default'].update({
     'CONN_MAX_AGE': 60,
-    'OPTIONS': {
-        'MAX_CONNS': 20,
-        'MIN_CONNS': 5,
-    }
 })
 
-# Cache Configuration (Redis recommended for production)
+# Cache Configuration (Using database cache for production without Redis)
 CACHES = {
     'default': {
-        'BACKEND': 'django_redis.cache.RedisCache',
-        'LOCATION': os.getenv('REDIS_URL', 'redis://redis:6379/1'),
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-        }
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'cache_table',
     }
 }
 
-# Session Configuration
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-SESSION_CACHE_ALIAS = 'default'
+# Session Configuration (Using database sessions)
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # Logging Configuration
 LOGGING = {
@@ -88,10 +112,26 @@ EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 
-# Static Files with WhiteNoise
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Static Files Configuration for Production
+# Disable WhiteNoise since nginx is serving static files directly
+# STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
-# Media Files Security
-FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
-DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
+# Ensure static files are collected to the correct location
+STATICFILES_DIRS = []
+STATICFILES_FINDERS = [
+    'django.contrib.staticfiles.finders.FileSystemFinder',
+    'django.contrib.staticfiles.finders.AppDirectoriesFinder',
+]
+
+# Media Files Configuration for Large Video Uploads
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024 * 1024  # 2GB - Allow large video files
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024 * 1024  # 2GB - Allow large video files
 FILE_UPLOAD_PERMISSIONS = 0o644
+
+# Media Files Settings
+MEDIA_URL = '/media/'  # Must be relative path, not absolute URL
+MEDIA_ROOT = '/app/media'
+
+# Large file upload settings
+# FILE_UPLOAD_TEMP_DIR = '/tmp/django_uploads'  # Comment out to use default temp directory
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000  # Increase for complex forms

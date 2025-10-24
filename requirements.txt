@@ -12,3 +12,4 @@ gunicorn
 django-redis
 django-extensions
 sentry-sdk[django]
+django-cors-headers
